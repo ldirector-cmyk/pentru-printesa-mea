@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pentru tine ❤</title>
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(to right, #120021 20%, #ff66b2 80%, #120021 100%);
+            font-family: Georgia, serif;
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        button {
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            padding: 12px 30px;
+            font-size: 4vw;
+            border-radius: 30px;
+            cursor: pointer;
+            margin: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        button:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #letter {
+            max-width: 80%;
+            font-size: 5vw;
+            line-height: 1.7;
+            display: none;
+            text-align: center;
+        }
+
+        .heart {
+            position: absolute;
+            color: rgba(255,255,255,0.2);
+            animation: float 8s linear infinite;
+        }
+
+        @keyframes float {
+            from { transform: translateY(100vh); }
+            to { transform: translateY(-10vh); }
+        }
+
+        #retry {
+            margin-top: 20px;
+            font-size: 4vw;
+            opacity: 0.8;
+        }
+
+        #refusedMessage {
+            font-size: 5vw;
+            color: red;
+            font-weight: bold;
+        }
+
+        h1, h2 {
+            font-size: 5vw;
+            margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            h1, h2 {
+                font-size: 7vw;
+            }
+
+            button {
+                font-size: 5vw;
+                padding: 15px 35px;
+            }
+
+            #letter {
+                font-size: 6vw;
+                max-width: 90%;
+            }
+
+            #refusedMessage {
+                font-size: 6vw;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- START -->
+<div class="screen" id="start">
+    <h1>Ești pregătită să intri în inima mea?</h1>
+    <button id="yesButton">Da ❤</button>
+    <button id="noButton">Nu 😞</button>
+</div>
+
+<!-- QUIZ -->
+<div class="screen" id="quiz" style="display:none;">
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="retry"></div>
+</div>
+
+<!-- SCRISOARE -->
+<div class="screen" id="game" style="display:none;">
+    <div id="letter"></div>
+</div>
+
+<!-- Mesajul de refuz -->
+<div class="screen" id="refusedMessage" style="display:none;">
+    <p>Ai refuzat surpriza. 😞</p>
+</div>
+
+<audio id="music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<script>
+// Baza de date cu 20 de întrebări
+const allQuestions = [
+    { "q": "Unde ne-am cunoscut prima dată?", "a": ["Online", "La o petrecere", "La școală"], "correct": 0 },
+    { "q": "Ce lucru mă face să mă gândesc mereu la tine?", "a": ["Felul tău de a râde", "Vocea ta", "Tot ce ești"], "correct": 1 },
+    { "q": "Cine e persoana pe care o aleg în fiecare zi?", "a": ["Tu", "Tot tu", "Doar tu"], "correct": 2 },
+    { "q": "Care este culoarea mea preferată?", "a": ["Verde", "Albastru", "Roșu"], "correct": 0 },
+    { "q": "Pe ce data ne-am cunoscut?", "a": ["21 septembrie", "1 septembrie", "12 noiembrie"], "correct": 0 },
+    { "q": "Cât de mult mă iubești?", "a": ["Foarte mult", "Un pic", "Mai puțin decât ieri"], "correct": 0 },
+    { "q": "Cum imi place să imi petrec timpul liber?", "a": ["Citind", "Ieșind cu prietenii", "Vorbind cu tine"], "correct": 2 },
+    { "q": "Ce fel de muzică imi place cel mai mult?", "a": ["Trap", "Rock", "Manele"], "correct": 2 },
+    { "q": "Cine este persoana care te face să râzi mereu?", "a": ["Tu", "Prietenii", "Familia"], "correct": 0 },
+    { "q": "Care este animalul meu preferat?", "a": ["Câine", "Pisică", "Pește"], "correct": 0 },
+    { "q": "Care este mâncarea mea preferată?", "a": ["Pizza", "Sushi", "Burger"], "correct": 0 },
+    { "q": "Care este filmul meu preferat?", "a": ["Titanic", "Avengers", "Nu am"], "correct": 2 },
+    { "q": "Ce îmi place să fac dimineața?", "a": ["Să citesc", "Să meditez", "Să iti dau mesaj"], "correct": 2 },
+    { "q": "Cât timp petreci pe rețelele sociale?", "a": ["Mai puțin de 1 oră", "1-2 ore", "Peste 2 ore"], "correct": 2 },
+    { "q": "Pe ce data m am nascut ", "a": ["25.12.2006", "05.11.2006", "05.11.2007"], "correct": 2 },
+    { "q": "Care este destinația mea preferată?", "a": ["Paris", "America", "Tokyo"], "correct": 1 },
+    { "q": "Care este activitatea mea preferată?", "a": ["Sporturi de echipă", "Sa iti dau mesaj tie ", "Călătorii"], "correct": 1 },
+    { "q": "Ce culoare îmi place cel mai mult?", "a": ["Roșu", "Albastru", "Verde"], "correct": 2 },
+    { "q": "Care este hobby-ul meu preferat?", "a": ["Gătitul", "Dansul", "Călătoriile"], "correct": 0 },
+    { "q": "Ce îți dorești să faci în viitor?", "a": ["Să călătoresc", "Să fiu un artist", "Sa ma casatoresc cu tine "], "correct": 2 }
+];
+
+// Alegerea aleatorie a 5 întrebări
+function getRandomQuestions(allQuestions) {
+    const shuffled = allQuestions.sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, 5); // Returnează 5 întrebări aleatorii
+}
+
+let randomQuestions = getRandomQuestions(allQuestions); // selectează aleatoriu întrebările la fiecare reîncărcare
+let current = 0; // Întrebarea curentă
+let index = 0;   // Indicele pentru scrisoare
+
+// Pornirea quiz-ului
+document.getElementById('yesButton').addEventListener('click', function() {
+    document.getElementById('start').style.display = 'none';
+    document.getElementById('quiz').style.display = 'flex';
+    showQuestion();
+});
+
+// Refuzarea quiz-ului
+document.getElementById('noButton').addEventListener('click', function() {
+    document.getElementById('start').style.display = 'none';
+    document.getElementById('refusedMessage').style.display = 'flex'; // Mesaj de refuz
+});
+
+// Afișarea întrebării
+function showQuestion() {
+    document.getElementById('retry').innerText = "";
+    const q = randomQuestions[current]; // Întrebarea aleatorie din lista de 5
+    document.getElementById('question').innerText = q.q; // Afișează întrebarea
+    const answers = document.getElementById('answers');
+    answers.innerHTML = ""; // Resetează răspunsurile anterioare
+
+    // Creăm butoanele de răspuns
+    q.a.forEach((text, i) => {
+        const btn = document.createElement('button');
+        btn.innerText = text;
+        btn.onclick = () => next(i); // Verificăm răspunsul când se apasă pe un buton
+        answers.appendChild(btn);
+    });
+}
+
+// Trecerea la următoarea întrebare
+function next(choice) {
+    const q = randomQuestions[current]; // Întrebarea curentă
+    if (choice === q.correct) {
+        current++; // Dacă răspunsul este corect, trecem la următoarea întrebare
+        if (current < randomQuestions.length) {
+            showQuestion(); // Afișează următoarea întrebare
+        } else {
+            startLetter(); // Dacă toate întrebările sunt corecte, trecem la scrisoare
+        }
+    } else {
+        // Dacă răspunsul este greșit, se afișează un mesaj de încercare din nou
+        document.getElementById('retry').innerText = "Încearcă din nou ❤";
+        current = 0; // Resetează întrebările
+        setTimeout(showQuestion, 1200); // Întoarce la prima întrebare după o scurtă pauză
+    }
+}
+
+// Scrisoarea de felicitare după quiz
+function startLetter() {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('game').style.display = 'flex';
+    document.getElementById('letter').style.display = 'block';
+    document.getElementById('music').play(); // Muzica de fundal
+    typeWriter();
+    setInterval(createHeart, 500); // Creează inimioare care plutesc
+}
+
+// Tipărirea scrisorii cu efect de "typewriter"
+function typeWriter() {
+    const letterText = `
+    Draga iubirea mea,
+
+M-am gândit mult cum să încep scrisoarea asta și adevărul e că nu există un început perfect. Vreau doar să știi ce simt.
+
+Suntem de un an și patru luni împreună și încă mi se pare greu de crezut cât de mult ai ajuns să contezi pentru mine. Ai intrat în viața mea încet, fără să-mi dau seama, și acum ești parte din tot ce sunt. Din gândurile mele, din zilele mele bune, dar și din cele mai grele.
+Nu e ușor să fim la distanță. Sunt momente în care mi-e dor de tine printesa mea mai mult decât pot explica și mi-aș dori să pot face lucrurile simple: să te țin în brațe, să te privesc, să fiu lângă tine. Dar chiar și așa, tu reușești să fii „acasă” pentru mine, chiar și printr-un ecran.
+
+Îmi place de tine așa cum ești suparacioasa , perversa , copilaroasa si De felul tău de a iubi, de cum mă faci să mă simt, de cât de real e totul cu tine. Cu tine nu trebuie să mă prefac și asta înseamnă enorm pentru mine.
+
+Crăciunul ăsta nu pot să-ți dau un cadou pe care să-l ții în mâini, dar vreau să știi că inima mea e a ta. Și că te aleg, în fiecare zi, chiar și de la distanță.
+
+Te iubesc. Și abia aștept ziua în care nu va mai fi nevoie de mesaje ca să fim aproape. 
+
+Te iubesc printesa mea ❤.
+
+Cu drag iubitul tau scump❤.
+    `;
+    if (index < letterText.length) {
+        document.getElementById('letter').innerHTML += letterText.charAt(index);
+        index++;
+        setTimeout(typeWriter, 40); // Timp de pauză între fiecare literă
+    }
+}
+
+// Crearea inimioarelor animate
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '❤';
+    heart.style.left = Math.random() * 100 + 'vw'; // Inimioarele plutesc aleatoriu
+    heart.style.fontSize = (10 + Math.random() * 20) + 'px'; // Mărimi aleatorii
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 80000); // Inimioarele dispar după 8 secunde
+}
+</script>
+
+</body>
+</html>
